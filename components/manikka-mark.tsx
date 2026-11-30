@@ -1,4 +1,4 @@
-export function ManikkaMark({ className = "h-7 w-8" }: { className?: string }) {
+export function ManikkaMark({ className = "h-5 w-6" }: { className?: string }) {
   return (
     <svg viewBox="0 0 36 32" className={className} aria-hidden="true">
       <path
@@ -15,9 +15,9 @@ export function ManikkaMark({ className = "h-7 w-8" }: { className?: string }) {
 
 export function ManikkaWordmark() {
   return (
-    <div className="flex items-center gap-2.5 text-foreground">
+    <div className="flex items-center gap-2 text-foreground">
       <ManikkaMark />
-      <span className="font-sans text-[1.35rem] font-medium tracking-tight">Manikka</span>
+      <span className="font-sans text-lg font-medium tracking-tight">Manikka</span>
     </div>
   )
 }

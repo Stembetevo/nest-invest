@@ -18,6 +18,13 @@ const fraunces = localFont({
   display: "swap",
 })
 
+const mono = localFont({
+  src: "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
+  variable: "--font-mono",
+  weight: "100 800",
+  display: "swap",
+})
+
 export const metadata: Metadata = {
   title: "Manikka — Prove your income",
   description:
@@ -33,7 +40,7 @@ export default function RootLayout({
     <html
       lang="en-KE"
       suppressHydrationWarning
-      className={`${dmSans.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${fraunces.variable} ${mono.variable} h-full antialiased`}
     >
       <body suppressHydrationWarning className="min-h-full flex flex-col font-sans">
         <Providers>{children}</Providers>

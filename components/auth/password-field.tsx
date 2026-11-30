@@ -33,7 +33,7 @@ export function PasswordField({ id, label, error, hint, showStrength, ...props }
   const errorId = error ? `${id}-error` : undefined
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
       <div className="relative">
         <Input
@@ -41,7 +41,7 @@ export function PasswordField({ id, label, error, hint, showStrength, ...props }
           type={visible ? "text" : "password"}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          className="h-12 pr-12 text-base"
+          className="pr-10"
           aria-invalid={error ? true : undefined}
           aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
           {...props}
@@ -51,7 +51,7 @@ export function PasswordField({ id, label, error, hint, showStrength, ...props }
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Hide password" : "Show password"}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           {visible ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
         </button>

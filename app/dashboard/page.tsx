@@ -44,17 +44,12 @@ export default async function DashboardPage() {
   const average = months.reduce((sum, month) => sum + month.total, 0) / Math.max(months.length, 1)
   const hour = Number(new Intl.DateTimeFormat("en-KE", { hour: "numeric", hour12: false, timeZone: "Africa/Nairobi" }).format(now)) % 24
   const greeting = hour < 12 ? "Habari za asubuhi" : hour < 17 ? "Habari za mchana" : "Habari za jioni"
-  const subline =
-    entries.length === 0
-      ? "Nothing logged yet. Add your first payment and we will take it from there."
-      : "Here is how your money is moving. Keep adding what comes in, and your report gets stronger."
 
   return (
     <DashboardView
       today={now.toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long" })}
       greeting={greeting}
       displayName={profile.displayName}
-      subline={subline}
       monthKey={thisMonth}
       change={change}
       average={average}
@@ -62,7 +57,7 @@ export default async function DashboardPage() {
       steps={steps}
       months={months}
       bySource={bySource}
-      recent={entries.slice(0, 4)}
+      recent={entries.slice(0, 5)}
       insight={manikkaInsight(entries, now)}
       stripe={stripe.connected ? { connected: true, accountId: stripe.accountId } : { connected: false }}
     />

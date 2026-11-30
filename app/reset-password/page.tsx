@@ -24,7 +24,6 @@ export default async function ResetPasswordPage() {
 
   return (
     <AuthCard
-      eyebrow="Account help"
       title="Choose a new password"
       footer={
         <Link href="/login" className="font-medium text-primary">

@@ -13,7 +13,7 @@ export function FormAlert({
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "flex gap-2 rounded-xl px-3 py-3 text-sm",
+        "flex gap-2 rounded-lg px-3 py-2.5 text-sm",
         tone === "error" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"
       )}
     >

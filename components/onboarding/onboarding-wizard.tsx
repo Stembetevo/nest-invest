@@ -41,15 +41,15 @@ export function OnboardingWizard({
   const heading = HEADINGS[step]
 
   return (
-    <div className="mx-auto w-full max-w-lg space-y-8">
+    <div className="page-enter mx-auto w-full max-w-md space-y-6">
       <StepProgress step={step} />
       <div>
-        <h1 ref={headingRef} tabIndex={-1} className="font-heading text-4xl tracking-tight outline-none">
+        <h1 ref={headingRef} tabIndex={-1} className="text-2xl tracking-tight outline-none">
           {heading.title}
         </h1>
-        <p className="mt-3 text-muted-foreground">{heading.body}</p>
+        <p className="mt-1.5 text-sm text-muted-foreground">{heading.body}</p>
       </div>
-      <div className="surface rounded-3xl px-6 py-8 sm:px-8">
+      <div key={step} className="surface page-enter rounded-2xl p-5">
         {step === 1 ? (
           <ProfileStep
             initial={values}
@@ -71,8 +71,8 @@ export function OnboardingWizard({
           <FirstEntryStep today={today} sources={sources} onBack={() => setStep(2)} />
         )}
       </div>
-      <p className="text-center text-xs text-muted-foreground">
-        Your progress is saved after each step. You can leave and pick up where you stopped.
+      <p className="mono-label text-center text-[0.6rem] text-muted-foreground">
+        Progress saves after each step
       </p>
     </div>
   )

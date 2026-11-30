@@ -8,7 +8,6 @@ export const metadata: Metadata = { title: "Reset your password — Manikka" }
 export default function ForgotPasswordPage() {
   return (
     <AuthCard
-      eyebrow="Account help"
       title="Forgot your password?"
       description="Enter your email and we’ll send you a link to choose a new one."
       footer={

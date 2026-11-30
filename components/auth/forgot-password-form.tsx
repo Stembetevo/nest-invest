@@ -17,7 +17,7 @@ export function ForgotPasswordForm() {
   if (state.message) return <FormAlert tone="success">{state.message}</FormAlert>
 
   return (
-    <form action={formAction} onSubmit={onSubmit} noValidate className="space-y-4">
+    <form action={formAction} onSubmit={onSubmit} noValidate className="space-y-3.5">
       {serverError ? <FormAlert tone="error">{serverError}</FormAlert> : null}
       <FormField
         id="email"

@@ -3,7 +3,7 @@
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { AUTH_MESSAGES, authErrorMessage } from "@/lib/auth-errors"
-import { resolveAuthRedirect, safeNextPath } from "@/lib/auth-redirect"
+import { preferredAppOrigin, resolveAuthRedirect, safeNextPath } from "@/lib/auth-redirect"
 import { fetchProfile } from "@/lib/creator-data"
 import { isSupabaseConfigured, SUPABASE_NOT_CONFIGURED } from "@/lib/supabase/env"
 import { createClient } from "@/lib/supabase/server"
@@ -29,14 +29,16 @@ function text(formData: FormData, key: string) {
 }
 
 async function siteUrl() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL
-  if (configured) return configured.replace(/\/$/, "")
   const h = await headers()
   const origin = h.get("origin")
-  if (origin) return origin
   const host = h.get("x-forwarded-host") ?? h.get("host")
   const proto = h.get("x-forwarded-proto") ?? "http"
-  return host ? `${proto}://${host}` : "http://127.0.0.1:43123"
+  const requestOrigin = origin ?? (host ? `${proto}://${host}` : null)
+  return preferredAppOrigin([
+    requestOrigin,
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.NEXT_PUBLIC_APP_URL,
+  ])
 }
 
 export async function login(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {

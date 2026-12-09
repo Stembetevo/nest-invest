@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { AUTH_MESSAGES, authErrorMessage } from "@/lib/auth-errors"
-import { resolveAuthRedirect, safeNextPath } from "@/lib/auth-redirect"
+import { pathAfterAuth, preferredAppOrigin, resolveAuthRedirect, safeNextPath } from "@/lib/auth-redirect"
 
 const guest = { isAuthenticated: false, onboardingComplete: false }
 const newUser = { isAuthenticated: true, onboardingComplete: false }
@@ -45,6 +45,35 @@ describe("resolveAuthRedirect", () => {
 
   it("lets a signed-in user reach the reset-password page", () => {
     expect(resolveAuthRedirect({ pathname: "/reset-password", ...onboarded })).toBeNull()
+  })
+})
+
+describe("pathAfterAuth", () => {
+  it("sends a finished account to the dashboard", () => {
+    expect(pathAfterAuth("/dashboard", true)).toBe("/dashboard")
+    expect(pathAfterAuth("/onboarding", true)).toBe("/dashboard")
+  })
+
+  it("sends a new signup through onboarding", () => {
+    expect(pathAfterAuth("/onboarding", false)).toBe("/onboarding")
+    expect(pathAfterAuth("/dashboard", false)).toBe("/onboarding")
+  })
+
+  it("keeps a password reset on its own page", () => {
+    expect(pathAfterAuth("/reset-password", true)).toBe("/reset-password")
+    expect(pathAfterAuth("/reset-password", false)).toBe("/reset-password")
+  })
+
+  it("keeps a finished account on the page they were opening", () => {
+    expect(pathAfterAuth("/income?x=1", true)).toBe("/income?x=1")
+  })
+})
+
+describe("preferredAppOrigin", () => {
+  it("skips the retired Render host", () => {
+    expect(
+      preferredAppOrigin(["https://nest-invest.onrender.com", "http://127.0.0.1:43123"])
+    ).toBe("http://127.0.0.1:43123")
   })
 })
 

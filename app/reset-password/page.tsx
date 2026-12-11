@@ -1,48 +1,29 @@
 import type { Metadata } from "next"
+import { cookies } from "next/headers"
 import Link from "next/link"
+import { redirect } from "next/navigation"
 import { AuthCard } from "@/components/auth/auth-card"
 import { ResetPasswordForm } from "@/components/auth/reset-password-form"
-import { FormAlert } from "@/components/form-alert"
-import { isSupabaseConfigured } from "@/lib/supabase/env"
-import { createClient } from "@/lib/supabase/server"
+import { decodePasswordResetEmail, PASSWORD_RESET_COOKIE } from "@/lib/password-reset-session"
 
 export const metadata: Metadata = { title: "Choose a new password — Manikka" }
 
-async function hasRecoverySession() {
-  if (!isSupabaseConfigured()) return false
-  try {
-    const supabase = await createClient()
-    const { data } = await supabase.auth.getUser()
-    return Boolean(data.user)
-  } catch {
-    return false
-  }
-}
-
 export default async function ResetPasswordPage() {
-  const ready = await hasRecoverySession()
+  const jar = await cookies()
+  const email = decodePasswordResetEmail(jar.get(PASSWORD_RESET_COOKIE)?.value)
+  if (!email) redirect("/forgot-password")
 
   return (
     <AuthCard
       title="Choose a new password"
+      description="Enter the code from your email, then choose a new password."
       footer={
-        <Link href="/login" className="font-medium text-primary">
-          Back to log in
+        <Link href="/forgot-password" className="font-medium text-primary">
+          Send a new code
         </Link>
       }
     >
-      {ready ? (
-        <ResetPasswordForm />
-      ) : (
-        <div className="space-y-4">
-          <FormAlert tone="error">
-            This reset link has expired or was opened on a different device.
-          </FormAlert>
-          <Link href="/forgot-password" className="block text-sm font-medium text-primary">
-            Send me a new link
-          </Link>
-        </div>
-      )}
+      <ResetPasswordForm email={email} />
     </AuthCard>
   )
 }

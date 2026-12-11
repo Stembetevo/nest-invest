@@ -1,9 +1,15 @@
 "use server"
 
-import { headers } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
-import { AUTH_MESSAGES, authErrorMessage } from "@/lib/auth-errors"
+import { AUTH_MESSAGES, authErrorMessage, passwordResetRequestError } from "@/lib/auth-errors"
 import { preferredAppOrigin, resolveAuthRedirect, safeNextPath } from "@/lib/auth-redirect"
+import {
+  decodePasswordResetEmail,
+  encodePasswordResetEmail,
+  PASSWORD_RESET_COOKIE,
+  PASSWORD_RESET_COOKIE_MAX_AGE,
+} from "@/lib/password-reset-session"
 import { fetchProfile } from "@/lib/creator-data"
 import { isSupabaseConfigured, SUPABASE_NOT_CONFIGURED } from "@/lib/supabase/env"
 import { createClient } from "@/lib/supabase/server"
@@ -20,7 +26,7 @@ export type AuthFormState = {
   error?: string
   message?: string
   email?: string
-  fieldErrors?: FieldErrors<"email" | "password" | "confirm">
+  fieldErrors?: FieldErrors<"email" | "password" | "confirm" | "code">
 }
 
 function text(formData: FormData, key: string) {
@@ -125,35 +131,48 @@ export async function requestPasswordReset(
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${await siteUrl()}/auth/callback?next=/reset-password`,
     })
-    if (error) return { error: authErrorMessage(error), email }
+    if (error) return { error: passwordResetRequestError(error), email }
   } catch (error) {
-    return { error: authErrorMessage(error), email }
+    return { error: passwordResetRequestError(error), email }
   }
 
-  return {
-    email,
-    message: `If an account exists for ${email}, a reset link is on its way. Open it on this device.`,
-  }
+  const cookieStore = await cookies()
+  cookieStore.set(PASSWORD_RESET_COOKIE, encodePasswordResetEmail(email), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: PASSWORD_RESET_COOKIE_MAX_AGE,
+  })
+  redirect("/reset-password")
 }
 
 export async function resetPassword(
   _prev: AuthFormState,
   formData: FormData
 ): Promise<AuthFormState> {
+  const code = text(formData, "code").trim()
   const password = text(formData, "password")
   const confirm = text(formData, "confirm")
-  const fieldErrors = validateResetForm({ password, confirm })
+  const fieldErrors = validateResetForm({ code, password, confirm })
   if (hasErrors(fieldErrors)) return { fieldErrors }
   if (!isSupabaseConfigured()) return { error: SUPABASE_NOT_CONFIGURED }
 
+  const cookieStore = await cookies()
+  const email = decodePasswordResetEmail(cookieStore.get(PASSWORD_RESET_COOKIE)?.value)
+  if (!email) {
+    return { error: "Request a reset code before choosing a new password." }
+  }
+
   try {
     const supabase = await createClient()
-    const { data } = await supabase.auth.getUser()
-    if (!data.user) {
-      return { error: "Your reset link has expired. Request a new one from the login page." }
-    }
+    const { error: verifyError } = /^\d{6,8}$/.test(code)
+      ? await supabase.auth.verifyOtp({ email, token: code, type: "recovery" })
+      : await supabase.auth.verifyOtp({ token_hash: code, type: "recovery" })
+    if (verifyError) return { error: authErrorMessage(verifyError) }
     const { error } = await supabase.auth.updateUser({ password })
     if (error) return { error: authErrorMessage(error) }
+    cookieStore.delete(PASSWORD_RESET_COOKIE)
   } catch (error) {
     return { error: authErrorMessage(error) }
   }

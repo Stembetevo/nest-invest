@@ -42,13 +42,21 @@ export function validateSignupForm(input: { email: string; password: string }) {
   } satisfies FieldErrors<"email" | "password">
 }
 
-export function validateResetForm(input: { password: string; confirm: string }) {
+export function validateResetCode(code: string) {
+  const trimmed = code.trim()
+  if (!trimmed) return "Enter the code from your email."
+  if (/^\d{6,8}$/.test(trimmed) || /^[A-Za-z0-9_-]{20,}$/.test(trimmed)) return undefined
+  return "Enter the code or hash from your email."
+}
+
+export function validateResetForm(input: { code: string; password: string; confirm: string }) {
   const password = validateNewPassword(input.password)
   return {
+    code: validateResetCode(input.code),
     password,
     confirm:
       !password && input.password !== input.confirm ? "Passwords don’t match." : undefined,
-  } satisfies FieldErrors<"password" | "confirm">
+  } satisfies FieldErrors<"code" | "password" | "confirm">
 }
 
 export type ProfileStepInput = { displayName: string; creatorType: string }

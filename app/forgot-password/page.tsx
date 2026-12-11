@@ -9,7 +9,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard
       title="Forgot your password?"
-      description="Enter your email and we’ll send you a link to choose a new one."
+      description="Enter your email and we will send you a code to choose a new password."
       footer={
         <Link href="/login" className="font-medium text-primary">
           Back to log in

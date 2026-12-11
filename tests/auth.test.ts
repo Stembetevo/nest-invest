@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { AUTH_MESSAGES, authErrorMessage } from "@/lib/auth-errors"
+import { AUTH_MESSAGES, authErrorMessage, passwordResetRequestError } from "@/lib/auth-errors"
+import { decodePasswordResetEmail, encodePasswordResetEmail } from "@/lib/password-reset-session"
 import { pathAfterAuth, preferredAppOrigin, resolveAuthRedirect, safeNextPath } from "@/lib/auth-redirect"
 
 const guest = { isAuthenticated: false, onboardingComplete: false }
@@ -98,9 +99,38 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage({ code: "weak_password" })).toBe(AUTH_MESSAGES.weakPassword)
   })
 
-  it("detects network failures", () => {
+  it("detects network failures only when Auth never returned a code", () => {
     expect(authErrorMessage({ name: "AuthRetryableFetchError", status: 0 })).toBe(AUTH_MESSAGES.network)
     expect(authErrorMessage(new TypeError("fetch failed"))).toBe(AUTH_MESSAGES.network)
+    expect(authErrorMessage({ code: "unexpected_failure", message: "failed to fetch" })).toBe(
+      AUTH_MESSAGES.generic
+    )
+  })
+
+  it("separates SMTP failures from network failures on password reset", () => {
+    expect(passwordResetRequestError({ name: "AuthRetryableFetchError", status: 0 })).toBe(
+      AUTH_MESSAGES.network
+    )
+    expect(passwordResetRequestError(new TypeError("fetch failed"))).toBe(AUTH_MESSAGES.network)
+    expect(passwordResetRequestError({ code: "email_address_not_authorized" })).toBe(AUTH_MESSAGES.smtp)
+    expect(
+      passwordResetRequestError({
+        code: "unexpected_failure",
+        message: "Error sending recovery email",
+      })
+    ).toBe(AUTH_MESSAGES.smtp)
+    expect(passwordResetRequestError({ code: "hook_timeout" })).toBe(AUTH_MESSAGES.smtp)
+    expect(passwordResetRequestError({ code: "over_email_send_rate_limit" })).toBe(
+      AUTH_MESSAGES.rateLimited
+    )
+  })
+
+  it("keeps the reset page tied to the email that requested a code", () => {
+    expect(decodePasswordResetEmail(undefined)).toBeNull()
+    expect(decodePasswordResetEmail("not-an-email")).toBeNull()
+    expect(decodePasswordResetEmail(encodePasswordResetEmail("Wanjiru@example.com"))).toBe(
+      "wanjiru@example.com"
+    )
   })
 
   it("falls back to a generic message", () => {

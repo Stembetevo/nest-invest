@@ -29,8 +29,8 @@ export function ForgotPasswordForm() {
         defaultValue={state.email}
         error={errors.email}
       />
-      <SubmitButton pending={pending} pendingLabel="Sending link…">
-        Send reset link
+      <SubmitButton pending={pending} pendingLabel="Sending code…">
+        Send reset code
       </SubmitButton>
     </form>
   )

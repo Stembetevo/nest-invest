@@ -29,6 +29,10 @@ export const metadata: Metadata = {
   title: "Manikka — Prove your income",
   description:
     "Manikka turns informal earnings into a verified income report lenders can trust. Free for you. Lenders pay for the proof.",
+  other: {
+    "google-adsense-account" : "ca-pub-3830395754657384"
+  }
+    
 }
 
 export default function RootLayout({
